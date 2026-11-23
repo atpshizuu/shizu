@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { animate, createAnimatable, createTimeline, onScroll, splitText, stagger } from 'animejs'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Github } from 'lucide-react'
 import Spirit from './Spirit'
 import { Chars, Fern, reduced, fine, useInView, useReveal, useFloat, useMagnetic } from './lib'
 import { Meet, Caps, Companion, Wishlist } from './Sections'
 import { Why, Includes, Faq } from './Sell'
+import { Problem, Prototype, Team, Contact } from './Extra'
+import { SITE } from './config'
 
 function Particles() {
   const r = useRef()
@@ -180,9 +182,15 @@ function Closing() {
         <a ref={cta} href="#wishlist" className="send cl-s" data-in>Be first to own one <ArrowUpRight size={16} aria-hidden="true" /></a>
       </section>
       <footer>
-        <nav aria-label="Footer" className="mono"><a href="#story">Story</a> <a href="#meet">Meet SHIZU</a> <a href="#why">Why SHIZU</a> <a href="#inside">Inside</a> <a href="#faq">FAQ</a> <a href="#wishlist">Early access</a></nav>
-        <nav aria-label="Social" className="mono"><a href="#">Instagram</a> <a href="#">YouTube</a> <a href="#">X</a></nav>
-        <p className="mono">© 2026 SHIZU. All rights reserved.</p>
+        <div className="ft-b"><a href="#top" className="logo"><span className="jp">静</span> SHIZU</a><p className="mono">A smart plant companion by Shizu Labs · CS94, IIT Sri Lanka</p></div>
+        <nav aria-label="Footer" className="mono"><a href="#problem">Problem</a><a href="#meet">Meet SHIZU</a><a href="#prototype">Prototype</a><a href="#team">Team</a><a href="#faq">FAQ</a><a href="#wishlist">Early access</a><a href="#contact">Contact</a></nav>
+        <nav aria-label="Links" className="mono">
+          <a href={SITE.repo} target="_blank" rel="noopener"><Github size={14} aria-hidden="true" /> GitHub</a>
+          {Object.entries(SITE.social).filter(([, u]) => u).map(([k, u]) => <a key={k} href={u} target="_blank" rel="noopener">{k === 'x' ? 'X' : k[0].toUpperCase() + k.slice(1)}</a>)}
+          {SITE.email && <a href={`mailto:${SITE.email}`}>{SITE.email}</a>}
+          <a href="/privacy">Privacy</a>
+        </nav>
+        <p className="mono">© 2026 Shizu Labs. SHIZU is a student prototype in development.</p>
       </footer>
     </>
   )
@@ -207,9 +215,9 @@ export default function App() {
       {!done && <Intro onGo={() => setGo(true)} onDone={() => setDone(true)} />}
       <header className="nav">
         <a href="#top" className="logo"><span className="jp">静</span> SHIZU</a>
-        <nav aria-label="Primary"><a href="#story">Story</a><a href="#meet">Meet</a><a href="#why">Why</a><a href="#companion">Companion</a><a href="#inside">Inside</a><a href="#faq">FAQ</a><a href="#wishlist" className="join">Get early access</a></nav>
+        <nav aria-label="Primary"><a href="#problem">Problem</a><a href="#meet">Meet</a><a href="#prototype">Prototype</a><a href="#why">Why</a><a href="#team">Team</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#wishlist" className="join">Get early access</a></nav>
       </header>
-      <main><Hero go={go} /><Story /><Meet /><Band /><Why /><Caps /><Companion /><Includes /><Faq /><Wishlist /><Closing /></main>
+      <main><Hero go={go} /><Problem /><Story /><Meet /><Prototype /><Band /><Why /><Caps /><Companion /><Includes /><Team /><Faq /><Wishlist /><Contact /><Closing /></main>
     </>
   )
 }

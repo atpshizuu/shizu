@@ -3,14 +3,15 @@ import { animate, createDraggable, createSpring, onScroll, stagger } from 'anime
 import { Droplet, Send } from 'lucide-react'
 import Spirit, { MOODS } from './Spirit'
 import { Chars, reduced, useInView, useReveal, useMagnetic } from './lib'
+import { track } from './config'
 
 const HS = [
-  { t: 'Soil moisture', x: 36, y: 26, d: 'Reads moisture at root level, so watering reminders come from the soil itself.' },
-  { t: 'Bioelectrical signal (experimental)', x: 64, y: 26, d: 'Experimental monitoring of the plant’s electrical signal patterns, to explore whether they say more about plant conditions. It does not read emotions, pain or thoughts.' },
-  { t: 'Companion display', x: 50, y: 47, d: 'A small expressive face that shows how SHIZU is doing with the plant’s current conditions.' },
-  { t: 'Light intensity', x: 22, y: 60, d: 'Measures how much light reaches the plant through the day.' },
-  { t: 'Temperature & humidity', x: 78, y: 60, d: 'Tracks the air around the plant and builds a record of its surroundings.' },
-  { t: 'ESP32 hardware', x: 50, y: 78, d: 'An ESP32-based board gathers sensor readings and connects SHIZU to the cloud.' },
+  { t: 'Soil moisture', x: 36, y: 26, d: 'A probe reads moisture at root level. When the soil is too dry, the built-in pump waters the plant, with a fixed maximum run time so it can never flood.' },
+  { t: 'Bioelectrical signal (experimental)', x: 64, y: 26, d: 'Two electrodes and a separate ESP32 record tiny changes in the plant’s electrical potential. It’s a research experiment, clearly labelled as one, testing whether these signals add anything to the normal sensors. It does not read emotions, pain or thoughts.' },
+  { t: 'Companion display', x: 50, y: 47, d: 'A round OLED display with five expressions and a touch sensor, so you can see how the plant is doing without opening the app.' },
+  { t: 'Light intensity', x: 22, y: 60, d: 'Measures how much light reaches the plant. If it stays below the level set for your plant’s species, a small grow light switches on.' },
+  { t: 'Temperature & humidity', x: 78, y: 60, d: 'Tracks the air around the plant and builds a timestamped history you can look back on in the app.' },
+  { t: 'ESP32 hardware', x: 50, y: 78, d: 'An ESP32 board timestamps every reading and sends it to the cloud over Wi-Fi. Your Wi-Fi password stays on the device.' },
 ]
 export function Meet() {
   const r = useReveal(), p = useRef(), [i, setI] = useState(2)
@@ -42,8 +43,8 @@ export function Meet() {
 
 const CAPS = [
   ['Sensing', 'SHIZU observes its environment through connected sensors, monitoring soil moisture, temperature, humidity and light intensity.'],
-  ['Listening', 'Experimental plant bioelectrical monitoring explores whether electrical signal patterns can provide additional information about plant conditions. It does not detect emotions, pain or thoughts.'],
-  ['Understanding', 'Cloud-based intelligence processes environmental readings, maintains historical records and generates contextual plant-care reminders.'],
+  ['Listening', 'Our research experiment: do the plant’s own electrical signals add anything measurable to normal environmental sensors? We compare sensors alone against sensors plus bio-signals, and publish what we find. It does not detect emotions, pain or thoughts.'],
+  ['Understanding', 'The cloud compares each reading with your plant’s profile and recent history, then sends a care reminder only when something actually needs you.'],
   ['Remembering', 'SHIZU records care activities, milestones and interactions, creating a personalised growth journal.'],
 ]
 const LISTS = {
@@ -90,11 +91,11 @@ export function Caps() {
 }
 
 const MD = {
-  happy: 'Conditions feel settled. SHIZU rests easy and glows softly.',
-  curious: 'Something changed. SHIZU leans toward it and watches quietly.',
-  sleepy: 'Low light and a late hour. SHIZU slows down and waits for morning.',
-  concerned: 'A reading drifted from its usual range. SHIZU asks you to take a look.',
-  excited: 'Something good happened, like new growth or a fresh milestone.',
+  happy: 'Every reading is inside the range set for your plant. Nothing to do.',
+  curious: 'You touched it, or something new happened, like a fresh reading or a new plant profile.',
+  sleepy: 'Idle or night mode. SHIZU dims down and waits for morning.',
+  concerned: 'A reading is outside your plant’s range, like dry soil or too little light. Your phone gets an alert too.',
+  excited: 'You just looked after your plant: watered it, moved it into the light or logged a milestone.',
 }
 const ROT = { happy: 0, curious: 5, sleepy: -3, concerned: -5, excited: 3 }
 export function Companion() {
@@ -121,6 +122,7 @@ export function Companion() {
         <div className="cm-s" data-rv="zoom"><div ref={s} style={{ height: '100%' }}><Spirit mood={m} /></div></div>
         <div data-rv="right">
           <h2 className="mono">A living companion</h2>
+          <p className="cm-n">Each face is a status light with personality. It shows what the sensors say, not what the plant feels.</p>
           <div className="moods" role="radiogroup" aria-label="SHIZU expression">
             {MOODS.map((k, n) => <button key={k} role="radio" aria-checked={m === k} onClick={() => setM(k)}>{k}<span>0{n + 1}</span></button>)}
           </div>
@@ -134,7 +136,10 @@ export function Companion() {
 
 export function Wishlist() {
   const r = useReveal(), btn = useMagnetic(), t0 = useRef(Date.now()), w = useRef()
-  const [st, setSt] = useState('idle'), [msg, setMsg] = useState(''), [who, setWho] = useState('')
+  const [st, setSt] = useState('idle'), [msg, setMsg] = useState(''), [who, setWho] = useState(''), [count, setCount] = useState(null)
+  useEffect(() => { // live sign-up counter
+    fetch('/api/wishlist').then(r => r.ok ? r.json() : null).then(j => j && typeof j.count === 'number' && setCount(j.count)).catch(() => {})
+  }, [])
   useEffect(() => { // the red sun rises up through the page into the signup
     if (reduced()) return
     const a = animate(w.current, { clipPath: ['circle(0% at 50% 100%)', 'circle(145% at 50% 100%)'], ease: 'inOutQuad', autoplay: onScroll({ target: w.current, enter: { target: 'top', container: 'bottom' }, leave: { target: 'top', container: '20%' }, sync: true }) })
@@ -149,23 +154,25 @@ export function Wishlist() {
     e.preventDefault(); setSt('sending'); setMsg('')
     const f = Object.fromEntries(new FormData(e.target))
     try {
-      const res = await fetch('/api/wishlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, elapsed: Date.now() - t0.current }) })
+      const res = await fetch('/api/wishlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, consent: f.consent === 'on', elapsed: Date.now() - t0.current }) })
       const j = await res.json().catch(() => ({}))
-      if (res.ok) { setWho(f.name); setSt('done') } else { setSt('error'); setMsg(j.error || 'Something went wrong. Please try again.') }
+      if (res.ok) { setWho(f.name); setSt('done'); setCount(c => c == null ? c : c + 1); track('early_access_signup') } else { setSt('error'); setMsg(j.error || 'Something went wrong. Please try again.') }
     } catch { setSt('error'); setMsg('Could not reach the server. Please try again.') }
   }
   return (
     <section id="wishlist" className="wl" ref={e => { r.current = e; w.current = e }}>
       <h2 className="big" data-rv="left">Bring SHIZU<br />home first.</h2>
       <p className="wl-p" data-rv="up">Join the early access list and you’ll hear first when pre-orders open. No payment, no spam, just one email when it’s your turn.</p>
+      {count > 0 && <p className="wl-c mono" data-rv="up" aria-live="polite"><b>{count.toLocaleString()}</b> {count === 1 ? 'person has' : 'people have'} already joined</p>}
       {st === 'done' ? (
         <div className="done" role="status"><div className="stamp jp" aria-hidden="true">静</div><p>You’re on the list, {who}. We’ll email you first.</p></div>
       ) : (
-        <form onSubmit={submit} data-rv="up" noValidate={false}>
+        <form onSubmit={submit} data-rv="up">
           <label className="fld"><span className="mono">Name</span><input name="name" required maxLength={80} autoComplete="name" /></label>
           <label className="fld"><span className="mono">Email</span><input name="email" type="email" required maxLength={254} autoComplete="email" /></label>
           <label className="fld"><span className="mono">What would you grow with it? (optional)</span><textarea name="reason" rows={2} maxLength={500} /></label>
           <input className="hp" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+          <label className="consent"><input type="checkbox" name="consent" required /><span>I agree that Shizu Labs can store my name and email to tell me when pre-orders open. I can ask for them to be deleted at any time. <a href="/privacy">Privacy notice</a></span></label>
           <button ref={btn} className="send" disabled={st === 'sending'}>{st === 'sending' ? 'Saving your spot…' : 'Get early access'} <Send size={16} aria-hidden="true" /></button>
           {st === 'error' && <p className="err" role="alert">{msg}</p>}
         </form>
