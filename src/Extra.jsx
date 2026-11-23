@@ -166,7 +166,6 @@ export function Contact() {
           <p className="ct-p">Questions, feedback, want to test the prototype or work with us? Send us a message and the team will get back to you.</p>
           <ul className="ct-l">
             {SITE.email && <li><a href={`mailto:${SITE.email}`}><Mail size={18} aria-hidden="true" /> {SITE.email}</a></li>}
-            <li><a href={SITE.repo} target="_blank" rel="noopener"><Github size={18} aria-hidden="true" /> Source code on GitHub</a></li>
             {socials.map(([k, u]) => <li key={k}><a href={u} target="_blank" rel="noopener">{k[0].toUpperCase() + k.slice(1)}</a></li>)}
           </ul>
         </div>
