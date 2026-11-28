@@ -2,13 +2,11 @@
 // so the site never shows a dead link.
 export const SITE = {
   url: 'https://hey.shizulabs.com',
-  email: 'shizulabs@gmail.com', // e.g. 'hello@shizulabs.com', shown in the footer and contact section when set
+  email: 'shizulabs@gmail.com',
   repo: 'https://github.com/atpshizuu/shizu',
   social: {
-    instagram: '', // e.g. 'https://instagram.com/shizulabs'
-    youtube: '',
-    x: '',
-    linkedin: '',
+    instagram: 'https://www.instagram.com/shizulabs?hvrq=b2plcGxrNDlpd2Vz&utm_source=qr',
+    linkedin: 'https://www.linkedin.com/company/shizu-labs/?viewAsMember=true',
   },
 }
 
