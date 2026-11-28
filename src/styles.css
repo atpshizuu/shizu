@@ -117,7 +117,7 @@ body::after{content:'';position:fixed;inset:0;z-index:90;pointer-events:none;opa
 .bd-t b{font-size:clamp(5rem,16vw,15rem);line-height:1}.bd-t i{font:normal 400 clamp(1.2rem,2.4vw,2.4rem) var(--disp);text-transform:uppercase;letter-spacing:.06em}
 .drop-z{display:flex;align-items:center;gap:1.2rem;margin-top:2.4rem}
 .drop{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--cr);color:var(--ob);cursor:grab;touch-action:none;box-shadow:0 0 0 8px rgba(242,13,66,.2);flex:none}.drop:active{cursor:grabbing}
-.wl{background:var(--cr);color:var(--ob)}.wl .mono,.wl .fld span{color:rgba(8,10,11,.75)}
+.wl{background:var(--cm);color:var(--ob)}.wl .mono,.wl .fld span{color:rgba(8,10,11,.75)}
 .fld input,.fld textarea{color:var(--ob);border-bottom-color:rgba(8,10,11,.45)}.fld input:focus,.fld textarea:focus{border-color:var(--ob)}
 .wl .send{background:var(--ob);color:var(--cm)}.wl .send:hover{background:var(--cm);color:var(--ob)}.wl .err,.wl .stamp{color:var(--ob)}.wl .err{font-weight:700}
 
