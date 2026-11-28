@@ -147,16 +147,43 @@ export function Team() {
 
 /* ---------- Contact ---------- */
 export function Contact() {
-  const r = useReveal(), t0 = useRef(Date.now()), [st, setSt] = useState('idle'), [msg, setMsg] = useState('')
-  async function submit(e) {
-    e.preventDefault(); setSt('sending'); setMsg('')
+  const r = useReveal(), [st, setSt] = useState('idle'), [msg, setMsg] = useState('')
+
+  //runs when the customer clicks the button 
+  function submit(e) {
+    e.preventDefault() //stops the page from reloading 
+    setMsg('') //clears any old error message
+
+    //collect what the customer typed: f.name, f.email and f.message
     const f = Object.fromEntries(new FormData(e.target))
-    try {
-      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, elapsed: Date.now() - t0.current }) })
-      const j = await res.json().catch(() => ({}))
-      if (res.ok) { setSt('done'); track('contact') } else { setSt('error'); setMsg(j.error || 'Something went wrong. Please try again.') }
-    } catch { setSt('error'); setMsg('Could not reach the server. Please try again.') }
+
+    //spam detection - to check for bots, who filled the hidden "company" box 
+    if (f.company) return 
+
+    //safety check - if no email is set up in config.js, an error will pop up 
+    if (!SITE.email){
+      setSt('error')
+      setMsg('Our email address is not set up yet. Please try again later.')
+      return
+    }
+
+    //tidying up the entered values 
+    const name= String(f.name || '').trim()
+    const email = String (f.email || '').trim()
+    const message = String (f.message || '').trim()
+
+    //makes the text safe to  be put inside a link 
+    const subject = encodeURIComponent (`Website message from ${name}`)
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)
+
+    //opening the customer's email app
+    //with TO:, SUBJECT: and MESSAGE filled in 
+    window.location.href = `mailto:${SITE.email}?subject=${subject}&body=${body}`
+
+    setSt('done') //switches the form to a thank you message 
+    track('contact')
   }
+
   const socials = Object.entries(SITE.social).filter(([, u]) => u)
   return (
     <section id="contact" className="contact" data-bg="#080A0B" ref={r}>
@@ -170,14 +197,18 @@ export function Contact() {
           </ul>
         </div>
         {st === 'done'
-          ? <p className="done-m" role="status">Thanks, your message is with the team. We’ll reply by email.</p>
+          ? <p className="done-m" role="status">Your email app should have opened with your message ready. Press send there to reach the team. If nothing opened, email us directly at {SITE.email}.</p> //making sure they know to click SEND 
+
           : <form onSubmit={submit} data-rv="up">
               <label className="fld"><span className="mono">Name</span><input name="name" required maxLength={80} autoComplete="name" /></label>
               <label className="fld"><span className="mono">Email</span><input name="email" type="email" required maxLength={254} autoComplete="email" /></label>
               <label className="fld"><span className="mono">Message</span><textarea name="message" rows={3} required maxLength={2000} /></label>
               <input className="hp" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-              <p className="fine">We only use your details to reply to you. See our <a href="/privacy">privacy notice</a>.</p>
-              <button className="send" disabled={st === 'sending'}>{st === 'sending' ? 'Sending…' : 'Send message'} <Send size={16} aria-hidden="true" /></button>
+
+              <p className="fine">This opens your email app with your message ready to send. See our <a href="/privacy">privacy notice</a>.</p>
+
+              <button className="send">Open email <Send size={16} aria-hidden="true" /></button>
+
               {st === 'error' && <p className="err" role="alert">{msg}</p>}
             </form>}
       </div>

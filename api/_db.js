@@ -1,9 +1,11 @@
 import { neon } from '@neondatabase/serverless'
 
 const url = process.env.DATABASE_URL || process.env.POSTGRES_URL
+
 export const sql = url ? neon(url) : null
 
 export const body = req => (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {})
+
 export const validEmail = e => e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)
 
 let ready
