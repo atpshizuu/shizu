@@ -125,11 +125,11 @@ export function Prototype() {
 
 /* ---------- Team (CS94 report §3.4) ---------- */
 const TEAM = [
-  ['Dulansa Manamperi', 'Product Owner', 'Backend, database and cloud APIs', 'DM'],
-  ['Rashmi Kalpage', 'Scrum Master', 'ESP32 firmware, sensors and hardware testing', 'RK'],
-  ['Nethnu Bulathsinghala', 'Technical Lead', 'System architecture and IoT integration', 'NB'],
-  ['Gayathmi Udanya', 'Data, ML & Bio-signal Lead', 'Plant bioelectrical signals and experiments', 'GU'],
-  ['Kulith Silva', 'UI/UX & Companion Lead', 'Flutter app, Figma prototype and SHIZU’s faces', 'KS'],
+  ['Dulansa Manamperi', 'Product Owner', 'Backend, database and cloud APIs', 'DM', '/team/dulansa.webp'],
+  ['Rashmi Kalpage', 'Scrum Master', 'ESP32 firmware, sensors and hardware testing', 'RK', '/team/rashmi.webp'],
+  ['Nethnu Bulathsinghala', 'Technical Lead', 'System architecture and IoT integration', 'NB', '/team/nethnu.webp'],
+  ['Gayathmi Udanya', 'Data, ML & Bio-signal Lead', 'Plant bioelectrical signals and experiments', 'GU', '/team/gayathmi.webp'],
+  ['Kulith Silva', 'UI/UX & Companion Lead', 'Flutter app, Figma prototype and SHIZU’s faces', 'KS', '/team/kulith.webp'],
 ]
 export function Team() {
   const r = useRef()
@@ -138,8 +138,8 @@ export function Team() {
     <section id="team" className="team" data-bg="#101B17" ref={r}>
       <header><h2 className="big"><Chars text="The team" /></h2>
         <p className="tm-p">We’re Shizu Labs (team CS94), five computing students at IIT Sri Lanka building SHIZU as our Agile Team Project with the University of Westminster.</p></header>
-      <ul className="tm-g">{TEAM.map(([n, role, d, i]) => (
-        <li className="tm" key={n}><div className="tm-a" aria-hidden="true"><span>{i}</span></div><h3>{n}</h3><p className="tm-r">{role}</p><p className="tm-d">{d}</p></li>
+      <ul className="tm-g">{TEAM.map(([n, role, d, i, img]) => (
+        <li className="tm" key={n}><div className="tm-a"><span aria-hidden="true">{i}</span>{img && <img src={img} alt={`Portrait of ${n}`} width="480" height="480" loading="lazy" decoding="async" onError={e => e.currentTarget.remove()} />}</div><h3>{n}</h3><p className="tm-r">{role}</p><p className="tm-d">{d}</p></li>
       ))}</ul>
     </section>
   )
